@@ -29,7 +29,12 @@ jobs:
           plugins: 'code-review@claude-code-plugins'
           # Without --comment the plugin posts nothing. REVIEW.md carries the same rules that the other tools get (AC-18).
           # With no issue, the plugin posts nothing, and the runner cannot tell a clean review from no review.
-          prompt: '/code-review:code-review ${{ github.repository }}/pull/${{ github.event.pull_request.number }} --comment Apply the rules in REVIEW.md at the repository root, if it exists. If you find no issue, post one PR comment with gh pr comment that says "No issues found."'
+          # The plugin also stops in silence on a PR that looks automated, as the runner PRs do.
+          prompt: '/code-review:code-review ${{ github.repository }}/pull/${{ github.event.pull_request.number }} --comment Apply the rules in REVIEW.md at the repository root, if it exists. Review this PR even if it is automated. Run each agent in the foreground and wait for its result, because the session ends when you stop. If you find no issue, post one PR comment with gh pr comment that says "No issues found."'
+          # A background agent outlives the session, so the review ended before it could post (t3-ctl-01, try 4).
+          settings: '{"env": {"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1"}}'
+          # The log then shows why a review posts nothing. Private repo logs stay private, and the control code is public.
+          show_full_output: true
           # The action starts the inline comment server only if this list names its tool.
           claude_args: |
             --allowedTools "Skill,mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
