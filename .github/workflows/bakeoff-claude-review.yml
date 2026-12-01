@@ -28,7 +28,8 @@ jobs:
           plugin_marketplaces: 'https://github.com/anthropics/claude-code.git'
           plugins: 'code-review@claude-code-plugins'
           # Without --comment the plugin posts nothing. REVIEW.md carries the same rules that the other tools get (AC-18).
-          prompt: '/code-review:code-review ${{ github.repository }}/pull/${{ github.event.pull_request.number }} --comment Apply the rules in REVIEW.md at the repository root, if it exists.'
+          # With no issue, the plugin posts nothing, and the runner cannot tell a clean review from no review.
+          prompt: '/code-review:code-review ${{ github.repository }}/pull/${{ github.event.pull_request.number }} --comment Apply the rules in REVIEW.md at the repository root, if it exists. If you find no issue, post one PR comment with gh pr comment that says "No issues found."'
           # The action starts the inline comment server only if this list names its tool.
           claude_args: |
             --allowedTools "Skill,mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
